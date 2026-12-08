@@ -297,6 +297,36 @@
     });
   }
 
+  /* ---------------- progressive images ---------------- */
+  const lazyImages = $$('img[data-full]');
+  function loadFull(img) {
+    if (!img || img.dataset.loaded) return;
+    img.dataset.loaded = '1';
+    const full = img.dataset.full;
+    if (!full) return;
+    const pre = new Image();
+    pre.onload = () => {
+      img.src = full;
+      img.classList.add('is-loaded');
+    };
+    pre.onerror = () => img.classList.add('is-loaded');
+    pre.src = full;
+  }
+  if (lazyImages.length) {
+    if ('IntersectionObserver' in window) {
+      const lio = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            loadFull(entry.target);
+            lio.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '700px 0px' });
+      lazyImages.forEach((img) => lio.observe(img));
+    } else {
+      lazyImages.forEach(loadFull);
+    }
+  }
   /* ---------------- counters ---------------- */
   function animateCount(el) {
     const target = Number(el.dataset.count || 0);
@@ -382,7 +412,7 @@
     const img = $('img', shot);
     const cap = $('figcaption', shot);
     if (lbImg && img) {
-      lbImg.src = img.currentSrc || img.src;
+      lbImg.src = img.dataset.full || img.currentSrc || img.src;
       lbImg.alt = img.alt;
     }
     if (lbCap && cap) lbCap.textContent = cap.textContent.trim();
@@ -579,5 +609,6 @@
 
   onScroll();
 })();
+
 
 
