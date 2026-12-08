@@ -400,6 +400,7 @@
   const lbCount = $('[data-lb-count]');
   let lbItems = [];
   let lbIndex = 0;
+  let lbToken = 0;
   let lastFocus = null;
 
   function visibleShots() {
@@ -412,8 +413,17 @@
     const img = $('img', shot);
     const cap = $('figcaption', shot);
     if (lbImg && img) {
+      const token = ++lbToken;
       lbImg.src = img.dataset.full || img.currentSrc || img.src;
       lbImg.alt = img.alt;
+      const original = img.dataset.original;
+      if (original) {
+        const pre = new Image();
+        pre.onload = () => {
+          if (token === lbToken) lbImg.src = original;
+        };
+        pre.src = original;
+      }
     }
     if (lbCap && cap) lbCap.textContent = cap.textContent.trim();
     if (lbCount) lbCount.textContent = `${lbIndex + 1} / ${lbItems.length}`;
@@ -609,6 +619,7 @@
 
   onScroll();
 })();
+
 
 
 
